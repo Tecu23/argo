@@ -11,17 +11,17 @@ the evaluation logic and performance characteristics.
 
 - Complete port of the [Koivisto](https://github.com/Luecx/Koivisto)
   NNUE evaluation function
-- Assembly optimizations for critical calculation paths on AMD64 architecture
+- Assembly optimizations for critical calculation paths on AMD64 and ARM64
 - Designed for high-performance chess analysis
 
 ## Platform Requirements
 
-**Important**: This engine is specifically designed for **Linux AMD64** systems only.
+**Important**: This engine builds for **AMD64** and **ARM64** only. It is tested
+on Linux AMD64 and on macOS on Apple Silicon.
 
-Due to the low-level assembly optimizations implemented for performance,
-this package will not function on other operating systems or CPU architectures.
-The assembly code targets x86-64 instructions available on AMD64
-processors running Linux.
+The performance-critical loops exist only as assembly, with no Go fallback:
+`*_amd64.s` uses SSE2 and `*_arm64.s` uses NEON. Both give identical results.
+Other CPU architectures do not build.
 
 ## Implementation Details
 
