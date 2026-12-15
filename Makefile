@@ -76,7 +76,7 @@ build-windows:
 build-darwin:
 	@echo "Building for macOS..."
 	@GOOS=darwin GOARCH=amd64 $(MAKE) build
-	# @GOOS=darwin GOARCH=arm64 $(MAKE) build
+	@GOOS=darwin GOARCH=arm64 $(MAKE) build
 
 # Release target
 release: build-all

@@ -13,15 +13,15 @@ AI techniques including a Neural Network Efficiently Updated (NNUE) evaluation f
   - Late move reduction
 - Neural network evaluation (NNUE)
   - Efficient incremental updates
-  - Assembly-optimized for maximum performance on AMD64
+  - Assembly-optimized for maximum performance on AMD64 (SSE2) and ARM64 (NEON)
 - Magic bitboards for fast move generation
 - Time management with dynamic adjustment based on position complexity
 
 ## System Requirements
 
-- **Platform**: Linux AMD64 only
-- The NNUE evaluation system uses custom assembly code optimized
-  specifically for x86-64 instruction set on Linux.
+- **Platform**: Linux AMD64, or macOS on Apple Silicon (ARM64)
+- The NNUE evaluation system uses custom assembly code for the x86-64 (SSE2)
+  and ARM64 (NEON) instruction sets. Other architectures do not build.
 
 ## Building from Source
 
@@ -32,8 +32,11 @@ git clone https://github.com/Tecu23/argov2.git
 # Navigate to the directory
 cd argov2
 
-# Build the project
+# Build the project for Linux AMD64
 make build-linux
+
+# Or for macOS (AMD64 and Apple Silicon)
+make build-darwin
 ```
 
 ## Usage
@@ -89,7 +92,7 @@ ArGO's source code is organized into several key packages:
 
 The NNUE (Efficiently Updated Neural Network) evaluation system is a
 port of the [Koivisto](https://github.com/Luecx/Koivisto) chess engine's
-evaluation function, translated from C++ to Go with assembly optimizations for AMD64.
+evaluation function, translated from C++ to Go with assembly optimizations for AMD64 and ARM64.
 
 ### Implementation Details
 
