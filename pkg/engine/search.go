@@ -93,6 +93,18 @@ func (e *Engine) search(ctx context.Context, b *board.Board, tm *timeManager) Se
 	return searchInfo
 }
 
+// firstLegalMove returns a legal move of the position, or NoMove when the
+// side to move is checkmated or stalemated.
+func firstLegalMove(b *board.Board) move.Move {
+	for _, mv := range b.GenerateMoves() {
+		cpy := b.CopyBoard()
+		if cpy.MakeMove(mv, board.AllMoves) {
+			return mv
+		}
+	}
+	return move.NoMove
+}
+
 // searchRoot performs alpha-beta search at the root level
 func (e *Engine) searchRoot(
 	ctx context.Context,
