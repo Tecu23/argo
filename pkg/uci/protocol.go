@@ -132,11 +132,17 @@ func (uci *Protocol) handle(commandLine string) error {
 	commandName := fields[0]
 	fields = fields[1:]
 
-	// If engine is currently searching (thinking), only certain commands like "stop" are allowed
+	// If engine is currently searching (thinking), only "stop" and "isready" are allowed
 	if uci.thinking {
-		if commandName == "stop" {
-			uci.cancel()
+		switch commandName {
+		case "stop":
 			// Stop the ongoing search
+			uci.cancel()
+			return nil
+		case "isready":
+			// A GUI uses isready as a ping and expects readyok at once, also
+			// in the middle of a search. Nothing needs preparing here.
+			fmt.Println("readyok")
 			return nil
 		}
 		return errors.New("search still run")
