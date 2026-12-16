@@ -69,7 +69,7 @@ func (b *Board) GenerateMoves() []move.Move {
 									sourceSq,
 									targetSq,
 									piece,
-									move.KnightPromotionCapture,
+									move.KnightPromotion,
 									0,
 								),
 							)
