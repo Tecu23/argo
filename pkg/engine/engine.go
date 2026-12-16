@@ -72,13 +72,22 @@ func (e *Engine) Clear() {
 // createSearchInfo creates a SearchInfo struct from current engine state
 func (e *Engine) createSearchInfo() SearchInfo {
 	return SearchInfo{
-		Score: UciScore{
-			Centipawns: e.mainLine.score,
-			Mate:       0,
-		},
+		Score:    uciScore(e.mainLine.score),
 		Depth:    e.mainLine.depth,
 		Nodes:    e.mainLine.nodes,
 		Time:     time.Since(e.start),
 		MainLine: e.mainLine.moves,
 	}
+}
+
+// uciScore reports a mate score as the number of moves to mate, negative when
+// the engine is the one being mated, and any other score in centipawns.
+func uciScore(score int) UciScore {
+	if score >= MateDepth {
+		return UciScore{Mate: (MateScore - score + 1) / 2}
+	}
+	if score <= -MateDepth {
+		return UciScore{Mate: -(MateScore + score) / 2}
+	}
+	return UciScore{Centipawns: score}
 }
