@@ -7,6 +7,7 @@ package board
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/Tecu23/argov2/internal/hash"
 	"github.com/Tecu23/argov2/pkg/attacks"
@@ -40,8 +41,6 @@ type Board struct {
 	FullMoveCounter int
 
 	hash uint64
-
-	// should keep some history to fix threefold repetition
 }
 
 // Reset restores the board to an initial empty state and sets defaults.
@@ -210,6 +209,13 @@ func (b *Board) MakeMove(m move.Move, moveFlag int) bool {
 		ep := m.IsEnPassant()
 
 		cast := m.IsCastle()
+
+		// The fifty-move counter restarts on every capture and pawn move
+		if m.IsCapture() || pc == WP || pc == BP {
+			b.HalfMoveClock = 0
+		} else if b.HalfMoveClock < math.MaxUint8 {
+			b.HalfMoveClock++
+		}
 
 		// If there was an en passant square, remove it from hash
 		if b.EnPassant != -1 {
