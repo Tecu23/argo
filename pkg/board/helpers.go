@@ -28,6 +28,13 @@ func ParseFEN(FEN string) (Board, error) {
 	// Parse the ranks from top (rank=7) to bottom (rank=0)
 	for row := 0; row < 8; row++ {
 		for sq = row * 8; sq < row*8+8; {
+			if fenIdx >= len(FEN) {
+				return Board{}, fmt.Errorf(
+					"parse fen failed: piece placement ends after %d characters",
+					fenIdx,
+				)
+			}
+
 			char := string(FEN[fenIdx])
 			fenIdx++
 

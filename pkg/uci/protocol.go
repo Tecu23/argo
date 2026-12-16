@@ -210,6 +210,10 @@ func (uci *Protocol) isReadyCommand(_ []string) error {
 // positionCommand sets up a position in the engine. It can either be "startpos" or a custom "fen"
 // followed by "moves" for a sequence of moves. After processing, the engine's internal board state is updated
 func (uci *Protocol) positionCommand(fields []string) error {
+	if len(fields) == 0 {
+		return errors.New("position needs startpos or fen")
+	}
+
 	args := fields
 	token := args[0]
 	var fen string
@@ -322,27 +326,33 @@ func searchInfoToUci(si SearchInfo) string {
 // and returns them in a LimitsType struct.
 func parseLimits(args []string) (result LimitsType) {
 	for i := 0; i < len(args); i++ {
+		// A limit whose number is missing or malformed counts as not set
+		value := 0
+		if i+1 < len(args) {
+			value, _ = strconv.Atoi(args[i+1])
+		}
+
 		switch args[i] {
 		case "ponder":
 			result.Ponder = true
 		case "wtime":
-			result.WhiteTime, _ = strconv.Atoi(args[i+1])
+			result.WhiteTime = value
 		case "btime":
-			result.BlackTime, _ = strconv.Atoi(args[i+1])
+			result.BlackTime = value
 		case "winc":
-			result.WhiteIncrement, _ = strconv.Atoi(args[i+1])
+			result.WhiteIncrement = value
 		case "binc":
-			result.BlackIncrement, _ = strconv.Atoi(args[i+1])
+			result.BlackIncrement = value
 		case "movestogo":
-			result.MovesToGo, _ = strconv.Atoi(args[i+1])
+			result.MovesToGo = value
 		case "depth":
-			result.Depth, _ = strconv.Atoi(args[i+1])
+			result.Depth = value
 		case "nodes":
-			result.Nodes, _ = strconv.Atoi(args[i+1])
+			result.Nodes = value
 		case "mate":
-			result.Mate, _ = strconv.Atoi(args[i+1])
+			result.Mate = value
 		case "movetime":
-			result.MoveTime, _ = strconv.Atoi(args[i+1])
+			result.MoveTime = value
 		case "infinite":
 			result.Infinite = true
 		}
