@@ -37,13 +37,6 @@ func (e *Engine) search(ctx context.Context, b *board.Board, tm *timeManager) Se
 			break
 		}
 
-		// Report current search depth
-		if e.progress != nil {
-			info := e.createSearchInfo()
-			info.Depth = depth
-			e.progress(info)
-		}
-
 		score, mv := e.searchRoot(ctx, b, depth, tm)
 		if mv != move.NoMove {
 			// Store best move and score
@@ -57,8 +50,8 @@ func (e *Engine) search(ctx context.Context, b *board.Board, tm *timeManager) Se
 			e.mainLine.nodes = e.nodes
 		}
 
-		// Report progress
-		if e.progress != nil {
+		// Report the iteration, unless it was stopped before it found a move
+		if e.progress != nil && mv != move.NoMove {
 			e.progress(e.createSearchInfo())
 		}
 
