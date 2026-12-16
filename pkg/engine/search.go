@@ -55,6 +55,9 @@ func (e *Engine) search(ctx context.Context, b *board.Board, tm *timeManager) Se
 			e.mainLine.score = bestScore
 			e.mainLine.depth = depth
 			e.mainLine.nodes = e.nodes
+
+			// Let the time manager decide if another iteration is worth starting
+			tm.OnIterationComplete(e.mainLine)
 		}
 
 		// Report progress
