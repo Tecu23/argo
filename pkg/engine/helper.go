@@ -4,6 +4,7 @@
 package engine
 
 import (
+	"context"
 	"sort"
 
 	"github.com/Tecu23/argov2/pkg/board"
@@ -17,6 +18,16 @@ func winIn(height int) int {
 
 func lossIn(height int) int {
 	return -MateScore + height
+}
+
+// shouldStop checks the clock and the stop request once every 1024 nodes.
+// Once it has said yes it keeps saying yes, so every node on the way back to
+// the root learns that the scores coming up from below are not real.
+func (e *Engine) shouldStop(ctx context.Context, tm *timeManager) bool {
+	if !e.stopped && e.nodes&1023 == 0 {
+		e.stopped = ctx.Err() != nil || tm.IsDone()
+	}
+	return e.stopped
 }
 
 type MoveScore struct {

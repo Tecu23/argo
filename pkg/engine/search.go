@@ -16,6 +16,7 @@ import (
 // search performs the actual search logic
 func (e *Engine) search(ctx context.Context, b *board.Board, tm *timeManager) SearchInfo {
 	e.nodes = 0
+	e.stopped = false
 	e.tt.NewSearch()
 	e.historyTable.Clear()
 	e.killerMoves = [MaxDepth][MaxKillers]move.Move{}
@@ -203,19 +204,12 @@ func (e *Engine) alphaBeta(
 	depth, alpha, beta, ply int,
 	tm *timeManager,
 ) int {
-	if (e.nodes & 1023) == 0 {
-		if ctx.Err() != nil || tm.IsDone() {
-			// This ensures the move won't be selected
-			// as it will always be worse than any real evaluation
-			if depth&1 == 0 {
-				return -Infinity // for maximizing player
-			}
-			return Infinity // for minimizing player
-		}
-	}
-
 	// Increment node counter
 	e.nodes++
+
+	if e.shouldStop(ctx, tm) {
+		return 0
+	}
 
 	originalAlpha := alpha
 	isPV := beta > alpha+1 // Check if this is a PV node
@@ -340,6 +334,12 @@ func (e *Engine) alphaBeta(
 
 		e.evaluator.PopAccumulation()
 
+		// The search was stopped below this node, so the score means nothing:
+		// it must not be compared, stored or used for move ordering
+		if e.stopped {
+			return 0
+		}
+
 		if score > bestScore {
 			bestScore = score
 			bestMove = mv
@@ -397,14 +397,8 @@ func (e *Engine) quiescence(
 ) int {
 	e.nodes++
 
-	if (e.nodes & 4095) == 0 {
-		if ctx.Err() != nil || tm.IsDone() {
-			// Use same logic as alpha-beta for consistency
-			if e.nodes&1 == 0 {
-				return -Infinity
-			}
-			return Infinity
-		}
+	if e.shouldStop(ctx, tm) {
+		return 0
 	}
 
 	// Check for terminal positions
@@ -440,11 +434,8 @@ func (e *Engine) quiescence(
 
 		e.evaluator.PopAccumulation()
 
-		if ctx.Err() != nil || tm.IsDone() {
-			if ply&1 == 0 {
-				return -Infinity
-			}
-			return Infinity
+		if e.stopped {
+			return 0
 		}
 
 		if score >= beta {

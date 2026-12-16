@@ -24,6 +24,7 @@ type mainLine struct {
 
 type Engine struct {
 	nodes          int64
+	stopped        bool // set once the running search has been told to stop
 	Options        Options
 	mainLine       mainLine
 	start          time.Time
