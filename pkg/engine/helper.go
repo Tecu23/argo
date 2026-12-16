@@ -97,11 +97,24 @@ func (e *Engine) orderMoves(
 	return sortedMoves
 }
 
-func adjustScore(score, ply int) int {
-	if score >= MateScore-MaxDepth {
+// Mate scores count plies from the root, but a transposition table entry can
+// be reached again at another ply. scoreToTT stores the distance from the
+// current node instead, and scoreFromTT converts it back when the entry is read.
+func scoreToTT(score, ply int) int {
+	if score >= MateDepth {
+		return score + ply
+	}
+	if score <= -MateDepth {
 		return score - ply
 	}
-	if score <= -MateScore+MaxDepth {
+	return score
+}
+
+func scoreFromTT(score, ply int) int {
+	if score >= MateDepth {
+		return score - ply
+	}
+	if score <= -MateDepth {
 		return score + ply
 	}
 	return score

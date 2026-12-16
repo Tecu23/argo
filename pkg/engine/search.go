@@ -228,10 +228,10 @@ func (e *Engine) alphaBeta(
 
 		// We can use TT cutoffs in non-PV nodes when depth is sufficient
 		if !isPV && entry.Depth >= depth {
-			score := adjustScore(entry.Score, ply)
+			score := scoreFromTT(entry.Score, ply)
 			switch entry.Flag {
 			case TTExact:
-				return entry.Score
+				return score
 			case TTAlpha:
 				if score <= alpha {
 					return alpha
@@ -251,7 +251,7 @@ func (e *Engine) alphaBeta(
 
 	// Check for terminal positions
 	if b.IsCheckmate() {
-		return -MateScore + int(e.nodes) // Prefer shorter mates
+		return lossIn(ply) // Prefer shorter mates
 	}
 
 	// Base case: evaluate leaf nodes
@@ -363,7 +363,7 @@ func (e *Engine) alphaBeta(
 							depth,
 						)
 					}
-					e.tt.Store(hash, beta, depth, TTBeta, mv)
+					e.tt.Store(hash, scoreToTT(beta, ply), depth, TTBeta, mv)
 					return beta
 				}
 			}
@@ -373,7 +373,7 @@ func (e *Engine) alphaBeta(
 	// Check for chechmate/stalemate
 	if !hasLegalMoves {
 		if b.InCheck() {
-			return -MateScore + int(e.nodes)
+			return lossIn(ply)
 		}
 		return 0
 	}
@@ -383,7 +383,7 @@ func (e *Engine) alphaBeta(
 	if bestScore <= originalAlpha {
 		flag = TTAlpha
 	}
-	e.tt.Store(hash, bestScore, depth, flag, bestMove)
+	e.tt.Store(hash, scoreToTT(bestScore, ply), depth, flag, bestMove)
 
 	return bestScore
 }
@@ -409,7 +409,7 @@ func (e *Engine) quiescence(
 
 	// Check for terminal positions
 	if b.IsCheckmate() {
-		return -MateScore + int(e.nodes) // Prefer shorter mates
+		return lossIn(ply) // Prefer shorter mates
 	}
 
 	if b.IsStalemate() || b.IsInsufficientMaterial() {
