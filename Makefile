@@ -11,6 +11,7 @@ BIN_DIR := bin
 DIST_DIR := dist
 
 # Installation paths
+GOPATH ?= $(shell go env GOPATH)
 ifeq ($(GOOS),windows)
     INSTALL_PATH := $(GOPATH)/bin/$(BINARY_NAME).exe
 else
@@ -30,11 +31,7 @@ COVERAGE_DIR := coverage
 COVERAGE_FILE := $(COVERAGE_DIR)/coverage.out
 COVERAGE_HTML := $(COVERAGE_DIR)/coverage.html
 
-# Docker variables
-DOCKER_IMAGE := argo-chess
-DOCKER_TAG := $(VERSION)
-
-.PHONY: all build build-all clean install test coverage lint docker-build help
+.PHONY: all build build-all clean install test coverage lint help
 
 # Default target
 all: clean build test
@@ -49,7 +46,6 @@ help:
 	@echo "  test        - Run tests"
 	@echo "  coverage    - Generate test coverage report"
 	@echo "  lint        - Run linters"
-	@echo "  docker-build- Build Docker image"
 	@echo "  help        - Show this help message"
 
 # Build targets
@@ -106,15 +102,6 @@ lint:
 		exit 1; \
 	fi
 
-# Docker target
-docker-build:
-	@echo "Building Docker image $(DOCKER_IMAGE):$(DOCKER_TAG)..."
-	docker build -t $(DOCKER_IMAGE):$(DOCKER_TAG) \
-		--build-arg VERSION=$(VERSION) \
-		--build-arg BUILD_DATE=$(shell date -u +"%Y-%m-%dT%H:%M:%SZ") \
-		--build-arg GIT_COMMIT=$(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown") \
-		.
-
 # Clean target
 clean:
 	@echo "Cleaning..."
@@ -126,7 +113,7 @@ clean:
 install: build
 	@echo "Installing to $(INSTALL_PATH)"
 	@mkdir -p $(dir $(INSTALL_PATH))
-	@cp $(BIN_DIR)/$(VERSION)/$(BINARY_NAME)$(if $(filter windows,$(GOOS)),.exe,) $(INSTALL_PATH)
+	@cp $(BIN_DIR)/$(VERSION)/$(BINARY_NAME)_$(GOOS)_$(GOARCH)$(if $(filter windows,$(GOOS)),.exe,) $(INSTALL_PATH)
 
 # Quick test target for development
 quick-test:
