@@ -430,7 +430,9 @@ func (b *Board) ParseMove(moveString string) (Board, bool) {
 		return Board{}, false
 	}
 
-	newB.MakeMove(tmpMove, AllMoves)
+	if !newB.MakeMove(tmpMove, AllMoves) {
+		return Board{}, false
+	}
 	return newB, true
 }
 
