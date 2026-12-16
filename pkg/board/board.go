@@ -386,6 +386,16 @@ func (b *Board) MakeNullMove() {
 // ParseMove takes a move string (like "e7e8q") and returns the corresponding Move object if valid.
 // It generates all moves, finds the one matching this string, and returns it. If not found, returns NoMove.
 func (b *Board) ParseMove(moveString string) (Board, bool) {
+	if len(moveString) < 4 {
+		return Board{}, false
+	}
+
+	// A promotion names its piece in a fifth letter
+	promotion := byte(0)
+	if len(moveString) > 4 {
+		promotion = moveString[4]
+	}
+
 	newB := b.CopyBoard()
 	moves := b.GenerateMoves()
 
@@ -402,19 +412,19 @@ func (b *Board) ParseMove(moveString string) (Board, bool) {
 
 			if mv.IsPromotion() {
 				// Check if promotion matches requested piece
-				if (prom == WQ || prom == BQ) && moveString[4] == 'q' {
+				if (prom == WQ || prom == BQ) && promotion == 'q' {
 					tmpMove = mv
 					break
 				}
-				if (prom == WR || prom == BR) && moveString[4] == 'r' {
+				if (prom == WR || prom == BR) && promotion == 'r' {
 					tmpMove = mv
 					break
 				}
-				if (prom == WB || prom == BB) && moveString[4] == 'b' {
+				if (prom == WB || prom == BB) && promotion == 'b' {
 					tmpMove = mv
 					break
 				}
-				if (prom == WN || prom == BN) && moveString[4] == 'n' {
+				if (prom == WN || prom == BN) && promotion == 'n' {
 					tmpMove = mv
 					break
 				}
