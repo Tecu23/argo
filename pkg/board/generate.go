@@ -692,7 +692,6 @@ func (b *Board) GenerateCaptures() []move.Move {
 								move.EncodeMove(sourceSq, targetSq, piece, move.Capture, captured),
 							)
 						}
-						attcks &= attcks - 1 // clear LSB
 					}
 
 					// En passant captures
@@ -706,7 +705,6 @@ func (b *Board) GenerateCaptures() []move.Move {
 							)
 						}
 					}
-					bitboard &= bitboard - 1 // clear LSB
 				}
 			}
 		} else { // Black pawns
@@ -739,7 +737,6 @@ func (b *Board) GenerateCaptures() []move.Move {
 								move.EncodeMove(sourceSq, targetSq, piece, move.Capture, captured),
 							)
 						}
-						attcks &= attcks - 1 // clear LSB
 					}
 
 					// En passant captures
@@ -752,7 +749,6 @@ func (b *Board) GenerateCaptures() []move.Move {
 							)
 						}
 					}
-					bitboard &= bitboard - 1 // clear LSB
 				}
 			}
 		}
@@ -777,9 +773,7 @@ func (b *Board) GenerateCaptures() []move.Move {
 						result,
 						move.EncodeMove(sourceSq, targetSq, piece, move.Capture, captured),
 					)
-					attcks &= attcks - 1
 				}
-				bitboard &= bitboard - 1
 			}
 		}
 
@@ -804,9 +798,7 @@ func (b *Board) GenerateCaptures() []move.Move {
 						result,
 						move.EncodeMove(sourceSq, targetSq, piece, move.Capture, captured),
 					)
-					attcks &= attcks - 1
 				}
-				bitboard &= bitboard - 1
 			}
 		}
 
@@ -831,9 +823,7 @@ func (b *Board) GenerateCaptures() []move.Move {
 						result,
 						move.EncodeMove(sourceSq, targetSq, piece, move.Capture, captured),
 					)
-					attcks &= attcks - 1
 				}
-				bitboard &= bitboard - 1
 			}
 		}
 
@@ -858,9 +848,7 @@ func (b *Board) GenerateCaptures() []move.Move {
 						result,
 						move.EncodeMove(sourceSq, targetSq, piece, move.Capture, captured),
 					)
-					attcks &= attcks - 1
 				}
-				bitboard &= bitboard - 1
 			}
 		}
 
@@ -882,9 +870,7 @@ func (b *Board) GenerateCaptures() []move.Move {
 						result,
 						move.EncodeMove(sourceSq, targetSq, piece, move.Capture, captured),
 					)
-					attcks &= attcks - 1
 				}
-				bitboard &= bitboard - 1
 			}
 		}
 	}
