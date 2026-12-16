@@ -346,7 +346,7 @@ func (e *Engine) alphaBeta(
 			if score > alpha {
 				if !isCapture && ply < MaxDepth {
 					e.historyTable.Update(
-						copyB.SideToMove,
+						b.SideToMove,
 						mv.GetSourceSquare(),
 						mv.GetTargetSquare(),
 						1,
@@ -357,7 +357,7 @@ func (e *Engine) alphaBeta(
 					if !isCapture && ply < MaxDepth {
 						e.updateKillers(mv, ply)
 						e.historyTable.Update(
-							copyB.SideToMove,
+							b.SideToMove,
 							mv.GetSourceSquare(),
 							mv.GetTargetSquare(),
 							depth,
