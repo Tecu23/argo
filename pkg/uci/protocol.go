@@ -78,10 +78,14 @@ func (uci *Protocol) Run(logger *log.Logger) {
 				fmt.Println(searchInfoToUci(si))
 				searchResult = si
 			} else {
-				// Engine finished searching (channel closed)
+				// Engine finished searching (channel closed). A GUI waits for
+				// bestmove after every go, so answer even when the position
+				// has no legal move: 0000 is the UCI null move
 				if len(searchResult.MainLine) != 0 {
 					// Print the best move found
 					fmt.Printf("bestmove %v\n", searchResult.MainLine[0])
+				} else {
+					fmt.Println("bestmove 0000")
 				}
 				// Reset state
 				uci.thinking = false

@@ -82,7 +82,27 @@ func (e *Engine) search(ctx context.Context, b *board.Board, tm *timeManager) Se
 		searchInfo.MainLine = []move.Move{bestMove}
 	}
 
+	// The search can be stopped before its first iteration ends. Any legal
+	// move beats none, which a GUI scores as a loss.
+	if len(searchInfo.MainLine) == 0 {
+		if mv := firstLegalMove(b); mv != move.NoMove {
+			searchInfo.MainLine = []move.Move{mv}
+		}
+	}
+
 	return searchInfo
+}
+
+// firstLegalMove returns a legal move of the position, or NoMove when the
+// side to move is checkmated or stalemated.
+func firstLegalMove(b *board.Board) move.Move {
+	for _, mv := range b.GenerateMoves() {
+		cpy := b.CopyBoard()
+		if cpy.MakeMove(mv, board.AllMoves) {
+			return mv
+		}
+	}
+	return move.NoMove
 }
 
 // searchRoot performs alpha-beta search at the root level
