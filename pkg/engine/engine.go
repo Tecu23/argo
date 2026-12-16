@@ -35,6 +35,7 @@ type Engine struct {
 	reductionTable *reduction.Table
 	historyTable   *history.HistoryTable
 	killerMoves    [MaxDepth][MaxKillers]move.Move
+	positions      []uint64 // hashes of the game so far, then of the line being searched
 }
 
 func NewEngine(options Options) *Engine {
@@ -57,6 +58,12 @@ func (e *Engine) Search(ctx context.Context, params SearchParams) SearchInfo {
 
 	// Get current position
 	currentBoard := params.Boards[len(params.Boards)-1]
+
+	// Remember the game so far, so the search can see repetitions of it
+	e.positions = e.positions[:0]
+	for i := range params.Boards {
+		e.positions = append(e.positions, params.Boards[i].Hash())
+	}
 
 	e.timeManager = newTimeManager(ctx, e.start, params.Limits, &currentBoard)
 	defer e.timeManager.Close()

@@ -128,6 +128,7 @@ func (e *Engine) searchRoot(
 		}
 
 		e.evaluator.ProcessMove(&copyB, mv)
+		e.positions = append(e.positions, copyB.Hash())
 		moveCount++
 
 		var score int
@@ -146,6 +147,7 @@ func (e *Engine) searchRoot(
 		}
 
 		e.evaluator.PopAccumulation()
+		e.positions = e.positions[:len(e.positions)-1]
 
 		// Check for search abort
 		if ctx.Err() != nil || tm.IsDone() {
@@ -220,6 +222,12 @@ func (e *Engine) alphaBeta(
 	originalAlpha := alpha
 	isPV := beta > alpha+1 // Check if this is a PV node
 
+	// A repeated position or fifty moves without progress is a draw. This
+	// comes before the table lookup, which knows nothing about the path here.
+	if e.isDraw(b) {
+		return 0
+	}
+
 	// TT Lookup
 	hash := b.Hash()
 	var ttMove move.Move
@@ -277,6 +285,7 @@ func (e *Engine) alphaBeta(
 		}
 
 		e.evaluator.ProcessMove(&copyB, mv)
+		e.positions = append(e.positions, copyB.Hash())
 
 		hasLegalMoves = true
 		moveCount++
@@ -339,6 +348,7 @@ func (e *Engine) alphaBeta(
 		}
 
 		e.evaluator.PopAccumulation()
+		e.positions = e.positions[:len(e.positions)-1]
 
 		if score > bestScore {
 			bestScore = score
