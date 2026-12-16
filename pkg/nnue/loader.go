@@ -1,9 +1,6 @@
 // Copyright (C) 2025 Tecu23
 // Port of Koivisto evaluation, licensed under GNU GPL v3
 
-//go:build embed
-// +build embed
-
 // Package nnue keeps the NNUE (Efficiently Updated Neural Network) responsible for
 // evaluation the current position
 package nnue
@@ -34,7 +31,7 @@ func InitializeNNUE() error {
 	return initializationErr
 }
 
-// loadDefaultWeights loads weights from the embedded file when using build tag 'embed'
+// loadDefaultWeights loads weights from the embedded file
 func loadDefaultWeights() error {
 	const filename = "default.net"
 
