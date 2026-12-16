@@ -17,8 +17,7 @@ else
     INSTALL_PATH := $(GOPATH)/bin/$(BINARY_NAME)
 endif
 
-# Build tags & flags
-BUILD_TAGS := embed 
+# Build flags
 LDFLAGS := -w -s \
     -X 'main.version=$(VERSION)' \
     -X 'main.buildDate=$(shell date -u +"%Y-%m-%dT%H:%M:%SZ")' \
@@ -57,7 +56,6 @@ build:
 	@echo "Building $(BINARY_NAME) $(VERSION) for $(GOOS)/$(GOARCH)"
 	@mkdir -p $(BIN_DIR)/$(VERSION)
 	CGO_ENABLED=$(CGO_ENABLED) GOOS=$(GOOS) GOARCH=$(GOARCH) go build \
-		-tags "$(BUILD_TAGS)" \
 		-ldflags "$(LDFLAGS)" \
 		-o $(BIN_DIR)/$(VERSION)/$(BINARY_NAME)_$(GOOS)_$(GOARCH)$(if $(filter windows,$(GOOS)),.exe,) \
 		$(MAIN_PKG)
@@ -87,12 +85,12 @@ release: build-all
 # Test targets
 test:
 	@echo "Running tests..."
-	@go test -tags=embed -race -timeout $(TEST_TIMEOUT) ./...
+	@go test -race -timeout $(TEST_TIMEOUT) ./...
 
 coverage:
 	@echo "Generating coverage report..."
 	@mkdir -p $(COVERAGE_DIR)
-	@go test -tags=embed -race -coverprofile=$(COVERAGE_FILE) -covermode=atomic ./...
+	@go test -race -coverprofile=$(COVERAGE_FILE) -covermode=atomic ./...
 	@go tool cover -html=$(COVERAGE_FILE) -o $(COVERAGE_HTML)
 	@echo "Coverage report generated at $(COVERAGE_HTML)"
 
@@ -130,4 +128,4 @@ install: build
 
 # Quick test target for development
 quick-test:
-	@go test -tags=embed -short ./...
+	@go test -short ./...
