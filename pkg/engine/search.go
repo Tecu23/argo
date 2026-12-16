@@ -82,6 +82,14 @@ func (e *Engine) search(ctx context.Context, b *board.Board, tm *timeManager) Se
 		searchInfo.MainLine = []move.Move{bestMove}
 	}
 
+	// The search can be stopped before its first iteration ends. Any legal
+	// move beats none, which a GUI scores as a loss.
+	if len(searchInfo.MainLine) == 0 {
+		if mv := firstLegalMove(b); mv != move.NoMove {
+			searchInfo.MainLine = []move.Move{mv}
+		}
+	}
+
 	return searchInfo
 }
 

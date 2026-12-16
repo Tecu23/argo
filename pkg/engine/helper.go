@@ -19,6 +19,18 @@ func lossIn(height int) int {
 	return -MateScore + height
 }
 
+// firstLegalMove returns a legal move of the position, or NoMove when the
+// side to move is checkmated or stalemated.
+func firstLegalMove(b *board.Board) move.Move {
+	for _, mv := range b.GenerateMoves() {
+		cpy := b.CopyBoard()
+		if cpy.MakeMove(mv, board.AllMoves) {
+			return mv
+		}
+	}
+	return move.NoMove
+}
+
 type MoveScore struct {
 	move  move.Move
 	score int
