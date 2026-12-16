@@ -50,7 +50,6 @@ func loadDefaultWeights() error {
 		return fmt.Errorf("error loading embedded weights: %v", err)
 	}
 
-	fmt.Println("Loaded embedded NNUE weights")
 	return nil
 }
 
