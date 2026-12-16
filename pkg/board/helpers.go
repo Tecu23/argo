@@ -99,7 +99,7 @@ func ParseFEN(FEN string) (Board, error) {
 		b.HalfMoveClock = uint8(cnt)
 	}
 
-	b.calculateHash()
+	b.hash = b.calculateHash()
 
 	return b, nil
 }

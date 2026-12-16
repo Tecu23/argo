@@ -63,7 +63,7 @@ func (b *Board) Reset() {
 		b.Occupancies[i] = 0
 	}
 
-	b.calculateHash()
+	b.hash = b.calculateHash()
 }
 
 func NewBoard() *Board {
