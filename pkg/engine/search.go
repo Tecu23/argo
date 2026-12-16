@@ -219,14 +219,14 @@ func (e *Engine) alphaBeta(
 	// Increment node counter
 	e.nodes++
 
+	originalAlpha := alpha
+	isPV := beta > alpha+1 // Check if this is a PV node
+
 	// A repeated position or fifty moves without progress is a draw. This
 	// comes before the table lookup, which knows nothing about the path here.
 	if e.isDraw(b) {
 		return 0
 	}
-
-	originalAlpha := alpha
-	isPV := beta > alpha+1 // Check if this is a PV node
 
 	// TT Lookup
 	hash := b.Hash()
